@@ -19,10 +19,15 @@
   #splash.done{opacity:0;pointer-events:none}
   #splash a{color:#20d875;font-weight:600;font-size:13px;visibility:hidden}
   #splash.slow a{visibility:visible}
+  #hint{position:fixed;left:10px;right:10px;bottom:10px;z-index:5;display:none;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:16px;background:#fffefa;color:#1b2a21;font:500 13px/1.45 system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+  #hint.show{display:flex}
+  #hint b{display:block;margin-bottom:2px}
+  #hint button{margin-left:auto;border:0;background:#e9efe9;border-radius:10px;padding:6px 10px;font:600 12px system-ui,sans-serif;color:#173a28}
 </style>
 </head>
 <body>
 <div id="splash"><span>กำลังเปิด Badminton Tracker…</span><a id="direct" href="#">เปิดช้า? เปิดโดยตรง</a></div>
+<div id="hint"><div id="hintText"></div><button id="hintClose" type="button">ปิด</button></div>
 <iframe id="app" title="Badminton Tracker"
   allow="autoplay; clipboard-write; fullscreen; screen-wake-lock; vibrate"></iframe>
 <script>
@@ -34,6 +39,21 @@
   document.getElementById('direct').href = APP_URL + qs;
   f.addEventListener('load', function(){ s.classList.add('done'); });
   setTimeout(function(){ s.classList.add('slow'); }, 8000);
+
+  // Install hint: shown once on phones when the page is opened in a normal browser tab.
+  try {
+    var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    var ua = navigator.userAgent, mobile = /iPhone|iPad|Android/i.test(ua);
+    if (!standalone && mobile && localStorage.getItem('btHintV1') !== '1') {
+      var ios = /iPhone|iPad/i.test(ua);
+      document.getElementById('hintText').innerHTML = ios
+        ? '<b>ติดตั้งเป็นแอป</b>กดปุ่มแชร์ (ในกรอบสี่เหลี่ยมมีลูกศรขึ้น) แล้วเลือก \u201Cเพิ่มไปยังหน้าจอโฮม\u201D'
+        : '<b>ติดตั้งเป็นแอป</b>กดเมนู \u22EE ที่มุมบนขวา แล้วเลือก \u201Cติดตั้งแอป\u201D หรือ \u201Cเพิ่มไปยังหน้าจอหลัก\u201D';
+      var h = document.getElementById('hint'); h.classList.add('show');
+      document.getElementById('hintClose').onclick = function(){ h.classList.remove('show'); try{localStorage.setItem('btHintV1','1')}catch(_){} };
+      setTimeout(function(){ h.classList.remove('show'); }, 20000);
+    }
+  } catch (_) {}
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});
 </script>
 </body>
